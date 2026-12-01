@@ -2,7 +2,7 @@ import { renderMathInContainer } from '../math';
 import { buildListHash, buildTaskHash } from '../router';
 import { cycleStatus, getNote, getStatus, setNote } from '../store';
 import type { CsesDataset, CsesTask } from '../types';
-import { applyStatusBadge, statusIcon } from './listView';
+import { applyStatusBadge, countSolved, statusIcon } from './listView';
 
 export function renderTaskView(dataset: CsesDataset, taskId: string): HTMLElement {
   const task: CsesTask | undefined = dataset.tasks[taskId];
@@ -166,9 +166,18 @@ export function renderTaskView(dataset: CsesDataset, taskId: string): HTMLElemen
   const sidebar = document.createElement('div');
   sidebar.className = 'nav sidebar';
 
+  let categoryCountSpan: HTMLSpanElement | null = null;
+
   if (category) {
     const h4 = document.createElement('h4');
-    h4.textContent = category.name;
+    h4.className = 'sidebar-heading';
+    const h4Title = document.createElement('span');
+    h4Title.textContent = category.name;
+    categoryCountSpan = document.createElement('span');
+    categoryCountSpan.className = 'section-count';
+    categoryCountSpan.textContent = `${countSolved(category.taskIds)} / ${category.taskIds.length}`;
+    h4.appendChild(h4Title);
+    h4.appendChild(categoryCountSpan);
     sidebar.appendChild(h4);
 
     // Show windowed list around current task on desktop? Showing all in category (max 37) is super clean and lets you jump anywhere in the category!
@@ -248,6 +257,9 @@ export function renderTaskView(dataset: CsesDataset, taskId: string): HTMLElemen
     const currentSidebarBadge = sidebar.querySelector('a.current > .task-score') as HTMLElement | null;
     if (currentSidebarBadge) {
       applyStatusBadge(currentSidebarBadge, next);
+    }
+    if (category && categoryCountSpan) {
+      categoryCountSpan.textContent = `${countSolved(category.taskIds)} / ${category.taskIds.length}`;
     }
   });
   sidebar.appendChild(statusBtn);

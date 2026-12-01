@@ -53,15 +53,24 @@ describe('CSES views integration (real 400-task dataset)', () => {
     const taskRows = el.querySelectorAll('li.task');
     expect(taskRows.length).toBe(400);
 
+    const introCount = el.querySelector('[data-category-count="introductory-problems"]') as HTMLElement;
+    const totalCount = el.querySelector('[data-role="total-solved"]') as HTMLElement;
+    expect(introCount.textContent).toBe('0 / 24');
+    expect(totalCount.textContent).toBe('0 / 400');
+
     const firstScoreBtn = taskRows[0].querySelector('button.task-score') as HTMLButtonElement;
     expect(firstScoreBtn).toBeTruthy();
     expect(firstScoreBtn.classList.contains('full')).toBe(false);
 
     firstScoreBtn.click();
     expect(firstScoreBtn.classList.contains('full')).toBe(true);
+    expect(introCount.textContent).toBe('1 / 24');
+    expect(totalCount.textContent).toBe('1 / 400');
 
     firstScoreBtn.click();
     expect(firstScoreBtn.classList.contains('zero')).toBe(true);
+    expect(introCount.textContent).toBe('0 / 24');
+    expect(totalCount.textContent).toBe('0 / 400');
 
     firstScoreBtn.click();
     expect(firstScoreBtn.classList.contains('full')).toBe(false);

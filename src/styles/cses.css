@@ -289,6 +289,35 @@ body.norm-width .content {
   margin-top: 0.4em;
 }
 
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 652.8px;
+}
+
+.title-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.section-count {
+  font-size: 0.85rem;
+  font-weight: normal;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.sidebar.nav h4.sidebar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
 /* Navigation Tab Strip */
 .nav {
   font-size: 0;
@@ -611,7 +640,8 @@ html[data-theme="dark"] img.invertible {
   }
 
   body.norm-width .content,
-  .task-list {
+  .task-list,
+  .section-heading {
     max-width: none;
   }
 

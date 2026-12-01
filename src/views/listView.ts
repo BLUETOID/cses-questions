@@ -31,9 +31,19 @@ export function applyStatusBadge(el: HTMLElement, status: TaskStatus): void {
   el.setAttribute('aria-label', statusLabel(status));
 }
 
+export function countSolved(taskIds: string[]): number {
+  let solved = 0;
+  for (const id of taskIds) {
+    if (getStatus(id) === 'full') solved++;
+  }
+  return solved;
+}
+
 export function renderListView(dataset: CsesDataset): HTMLElement {
   document.title = 'CSES - CSES Problem Set - Tasks';
   document.body.className = 'with-sidebar norm-width';
+
+  const allTaskIds = dataset.categories.flatMap((c) => c.taskIds);
 
   const skeleton = document.createElement('div');
   skeleton.className = 'skeleton';
@@ -46,7 +56,14 @@ export function renderListView(dataset: CsesDataset): HTMLElement {
   titleBlock.className = 'title-block';
 
   const h1 = document.createElement('h1');
-  h1.textContent = 'CSES Problem Set';
+  h1.className = 'title-heading';
+  const h1Text = document.createElement('span');
+  h1Text.textContent = 'CSES Problem Set';
+  const totalCountSpan = document.createElement('span');
+  totalCountSpan.className = 'section-count';
+  totalCountSpan.dataset.role = 'total-solved';
+  h1.appendChild(h1Text);
+  h1.appendChild(totalCountSpan);
 
   const navList = document.createElement('ul');
   navList.className = 'nav';
@@ -115,13 +132,36 @@ export function renderListView(dataset: CsesDataset): HTMLElement {
   sidebar.className = 'nav sidebar';
 
   const sideH4 = document.createElement('h4');
-  sideH4.textContent = 'Categories';
+  sideH4.className = 'sidebar-heading';
+  const sideH4Text = document.createElement('span');
+  sideH4Text.textContent = 'Categories';
+  const sideTotalSpan = document.createElement('span');
+  sideTotalSpan.className = 'section-count';
+  sideH4.appendChild(sideH4Text);
+  sideH4.appendChild(sideTotalSpan);
   sidebar.appendChild(sideH4);
+
+  const refreshTotal = (): void => {
+    const label = `${countSolved(allTaskIds)} / ${allTaskIds.length}`;
+    totalCountSpan.textContent = label;
+    sideTotalSpan.textContent = label;
+  };
+  refreshTotal();
 
   for (const cat of dataset.categories) {
     const h2 = document.createElement('h2');
     h2.id = `cat-${cat.id}`;
-    h2.textContent = cat.name;
+    h2.className = 'section-heading';
+
+    const h2Title = document.createElement('span');
+    h2Title.textContent = cat.name;
+
+    const h2Count = document.createElement('span');
+    h2Count.className = 'section-count';
+    h2Count.dataset.categoryCount = cat.id;
+
+    h2.appendChild(h2Title);
+    h2.appendChild(h2Count);
     content.appendChild(h2);
 
     const sideLink = document.createElement('a');
@@ -136,10 +176,16 @@ export function renderListView(dataset: CsesDataset): HTMLElement {
     sideTitle.textContent = cat.name;
     const sideCount = document.createElement('span');
     sideCount.className = 'detail';
-    sideCount.textContent = String(cat.taskIds.length);
     sideLink.appendChild(sideTitle);
     sideLink.appendChild(sideCount);
     sidebar.appendChild(sideLink);
+
+    const refreshCategoryCount = (): void => {
+      const label = `${countSolved(cat.taskIds)} / ${cat.taskIds.length}`;
+      h2Count.textContent = label;
+      sideCount.textContent = label;
+    };
+    refreshCategoryCount();
 
     const ul = document.createElement('ul');
     ul.className = 'task-list';
@@ -177,6 +223,8 @@ export function renderListView(dataset: CsesDataset): HTMLElement {
       scoreBtn.addEventListener('click', () => {
         const next = cycleStatus(task.id);
         applyStatusBadge(scoreBtn, next);
+        refreshCategoryCount();
+        refreshTotal();
       });
 
       li.appendChild(iconSpan);
